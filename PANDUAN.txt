@@ -1,0 +1,46 @@
+KEUANGAN PRIBADI — PANDUAN PEMASANGAN
+
+ISI PAKET
+- index.html: aplikasi web responsif dan installable sebagai PWA di Android.
+- manifest.json + sw.js: dukungan instalasi dan cache dasar.
+- Code.gs: backend Google Apps Script untuk backup/sinkron Google Sheets.
+
+1. COBA DI KOMPUTER / HOSTING
+Upload semua file ke hosting HTTPS statis (misalnya GitHub Pages atau hosting web lain).
+Buka alamat HTTPS di Chrome Android. Pilih menu browser > Tambahkan ke layar utama / Install app.
+PWA ini bukan APK native; untuk APK native perlu proses build Android terpisah.
+
+2. HUBUNGKAN GOOGLE SHEETS
+- Buat Google Sheet kosong.
+- Dari Extensions > Apps Script, tempel isi Code.gs.
+- Ganti nilai TOKEN dengan token acak pribadi.
+- Simpan lalu Deploy > New deployment > Web app.
+- Execute as: Me. Who has access: Anyone.
+- Berikan izin yang diminta Google.
+- Salin URL berakhiran /exec.
+- Di aplikasi > Pengaturan, masukkan URL dan token yang sama.
+- Tekan Sinkronkan ke Google Sheets.
+Catatan: backup ini menyimpan snapshot data terbaru dalam satu sel JSON. Sinkronisasi tidak real-time; lakukan setelah perubahan. Kuota Google Apps Script/Sheets berlaku.
+
+3. WHATSAPP
+Aplikasi membuat pesan ringkasan/transaksi dan membuka WhatsApp melalui tautan wa.me.
+Pengguna harus menekan tombol Kirim. Ini aman dan tidak membutuhkan WhatsApp API.
+Aplikasi ini TIDAK membaca pesan masuk WhatsApp secara otomatis.
+Tidak ada cara resmi yang menjamin integrasi WhatsApp pribadi otomatis, gratis, dan unlimited.
+Untuk bot yang menerima pesan otomatis dibutuhkan WhatsApp Business Platform/API atau penyedia integrasi; ada ketentuan, batas, dan kemungkinan biaya. Hindari bot WhatsApp Web tidak resmi karena risiko keamanan dan pemblokiran nomor.
+
+4. DATA & PRIVASI
+Data transaksi utama disimpan di localStorage browser pada perangkat. Jika data browser dihapus, data lokal dapat hilang.
+Lakukan backup JSON dan sinkronisasi Sheets berkala.
+Jangan gunakan perangkat bersama tanpa mengunci perangkat. Jangan membagikan token Apps Script.
+Jangan masukkan PIN, password, atau kredensial bank.
+
+FITUR
+- Pemasukan dan pengeluaran, kategori, tanggal, edit/hapus.
+- Dashboard saldo, arus kas bulan ini, ringkasan.
+- Target tabungan.
+- Utang/piutang dan sisa pembayaran.
+- Cicilan dan jatuh tempo.
+- Laporan bulanan dan ekspor CSV.
+- Backup/restore JSON.
+- Pesan ringkasan dan transaksi melalui WhatsApp.

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b42"><link rel="manifest" href="manifest.json">
+<title>Keuangan Pribadi</title>
+<style>
+:root{--navy:#142b42;--bg:#f3f6f9;--green:#16845b;--red:#c34b52;--line:#e2e8ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#172536}
+header{background:var(--navy);color:white;padding:22px 18px 26px;border-radius:0 0 22px 22px}
+header small{opacity:.75}header h1{margin:4px 0 18px;font-size:22px}.balance{font-size:30px;font-weight:750;letter-spacing:.2px}
+.wrap{max-width:760px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-8px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 3px 12px #162b4208}
+.stat small,.muted{color:#718096}.stat strong{display:block;font-size:18px;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 0}nav button{white-space:nowrap;border:1px solid var(--line);background:white;padding:9px 13px;border-radius:30px;color:#26384b}nav button.active{background:var(--navy);color:white}
+h2{font-size:18px;margin:8px 0 12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6dee7;border-radius:10px;background:white;font:inherit;margin:5px 0 11px}
+label{font-size:13px;color:#526174}button{cursor:pointer;font:inherit}.primary{background:var(--navy);color:white;border:0;border-radius:10px;padding:12px 16px}.soft{background:#edf2f7;color:#24384d;border:0;border-radius:10px;padding:9px 12px}.danger{color:var(--red);border:0;background:none}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.hidden{display:none!important}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#edf2f7}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.section{margin:14px 0}.notice{background:#fff7df;border:1px solid #f0dfaa;padding:12px;border-radius:12px;font-size:13px}
+footer{text-align:center;color:#8090a0;font-size:12px;padding:24px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div class="wrap"><small>CATAT • KONTROL • RENCANAKAN</small><h1>Keuangan Pribadi</h1><small>Saldo saat ini</small><div class="balance" id="balance">Rp0</div></div></header>
+<main class="wrap">
+<div class="stats">
+ <div class="card stat"><small>Total pemasukan</small><strong class="green" id="income">Rp0</strong></div>
+ <div class="card stat"><small>Total pengeluaran</small><strong class="red" id="expense">Rp0</strong></div>
+ <div class="card stat"><small>Tabungan</small><strong id="savingTotal">Rp0</strong></div>
+ <div class="card stat"><small>Sisa utang</small><strong id="debtTotal">Rp0</strong></div>
+</div>
+<nav id="nav">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="transaksi">Transaksi</button><button data-tab="tabungan">Tabungan</button><button data-tab="utang">Utang</button><button data-tab="cicilan">Cicilan</button><button data-tab="laporan">Laporan</button><button data-tab="pengaturan">Pengaturan</button>
+</nav>
+<section id="dashboard" class="tab">
+ <div class="row"><h2>Ringkasan bulan ini</h2><span class="pill" id="monthLabel"></span></div>
+ <div class="card section"><div class="row"><span class="muted">Arus kas bulan ini</span><strong id="netMonth">Rp0</strong></div><div style="height:10px;background:#edf2f7;border-radius:20px;margin-top:12px;overflow:hidden"><div id="bar" style="height:10px;width:0;background:#16845b"></div></div><small class="muted" id="monthDetail"></small></div>
+ <div class="row"><h2>Transaksi terbaru</h2><button class="soft" onclick="tab('transaksi')">Lihat semua</button></div><div class="card" id="recent"></div>
+ <div class="actions"><button class="primary" onclick="tab('transaksi')">＋ Catat transaksi</button><button class="soft" onclick="shareSummary()">Bagikan ringkasan WhatsApp</button></div>
+</section>
+<section id="transaksi" class="tab hidden">
+ <h2>Catat transaksi</h2><div class="card">
+ <form id="txForm"><input type="hidden" id="txId">
+ <label>Jenis transaksi</label><select id="txType"><option value="masuk">Pemasukan</option><option value="keluar">Pengeluaran</option></select>
+ <label>Nominal (Rp)</label><input id="txAmount" type="number" min="1" placeholder="Contoh: 500000" required>
+ <label>Kategori</label><select id="txCategory"><option>Gaji</option><option>Bonus</option><option>Usaha</option><option>Makan</option><option>Transportasi</option><option>Belanja</option><option>Tagihan</option><option>Kesehatan</option><option>Pendidikan</option><option>Lainnya</option></select>
+ <label>Keterangan</label><input id="txNote" placeholder="Contoh: gaji mingguan">
+ <label>Tanggal</label><input id="txDate" type="date" required>
+ <div class="actions"><button class="primary" type="submit">Simpan transaksi</button><button class="soft" type="button" onclick="resetTx()">Batal</button></div></form></div>
+ <h2 class="section">Riwayat transaksi</h2><div class="card" id="txList"></div>
+</section>
+<section id="tabungan" class="tab hidden"><h2>Target tabungan</h2><div class="card"><form id="saveForm"><label>Nama target</label><input id="saveName" placeholder="Dana darurat" required><label>Target (Rp)</label><input id="saveTarget" type="number" min="1" required><label>Saldo terkumpul (Rp)</label><input id="saveCurrent" type="number" min="0" value="0" required><button class="primary">Tambah target</button></form></div><div id="saveList" class="card section"></div></section>
+<section id="utang" class="tab hidden"><h2>Utang & piutang</h2><div class="card"><form id="debtForm"><label>Jenis</label><select id="debtType"><option value="utang">Utang saya</option><option value="piutang">Piutang (orang berutang kepada saya)</option></select><label>Nama / keterangan</label><input id="debtName" required placeholder="Nama orang / pinjaman"><label>Nominal awal (Rp)</label><input id="debtAmount" type="number" min="1" required><label>Sudah dibayar / diterima (Rp)</label><input id="debtPaid" type="number" min="0" value="0"><label>Jatuh tempo</label><input id="debtDue" type="date"><button class="primary">Simpan</button></form></div><div id="debtList" class="card section"></div></section>
+<section id="cicilan" class="tab hidden"><h2>Daftar cicilan</h2><div class="card"><form id="instForm"><label>Nama cicilan</label><input id="instName" required placeholder="Contoh: motor"><label>Total cicilan (Rp)</label><input id="instTotal" type="number" min="1" required><label>Angsuran per bulan (Rp)</label><input id="instMonthly" type="number" min="1" required><label>Sudah dibayar (Rp)</label><input id="instPaid" type="number" min="0" value="0"><label>Jatuh tempo berikutnya</label><input id="instDue" type="date"><button class="primary">Tambah cicilan</button></form></div><div id="instList" class="card section"></div></section>
+<section id="laporan" class="tab hidden"><h2>Laporan keuangan</h2><div class="card"><label>Pilih bulan</label><input id="reportMonth" type="month"><div class="grid"><div><small class="muted">Pemasukan</small><strong id="rIn">Rp0</strong></div><div><small class="muted">Pengeluaran</small><strong id="rOut">Rp0</strong></div><div><small class="muted">Selisih</small><strong id="rNet">Rp0</strong></div></div><div id="categoryReport" class="section"></div><button class="soft" onclick="exportCSV()">Unduh transaksi CSV</button></div></section>
+<section id="pengaturan" class="tab hidden"><h2>Google Sheets & WhatsApp</h2><div class="notice">Data tersimpan di perangkat ini terlebih dahulu. Hubungkan Google Sheets untuk backup lintas perangkat. Jangan bagikan URL rahasia atau token kepada orang lain.</div><div class="card section"><label>URL Web App Google Apps Script</label><input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec"><label>Token rahasia (opsional, samakan dengan Apps Script)</label><input id="sheetToken" placeholder="Token"><div class="actions"><button class="primary" onclick="syncSheets()">Sinkronkan ke Google Sheets</button><button class="soft" onclick="loadSheets()">Ambil dari Google Sheets</button></div><p id="syncStatus" class="muted"></p></div>
+<div class="card section"><label>Nomor WhatsApp tujuan (opsional, format 62...)</label><input id="waNumber" placeholder="628xxxxxxxxxx"><div class="actions"><button class="primary" onclick="shareSummary()">Kirim ringkasan WhatsApp</button><button class="soft" onclick="shareLast()">Bagikan transaksi terakhir</button></div><p class="muted">WhatsApp akan terbuka dengan pesan siap kirim. Pengiriman tetap perlu ditekan oleh pengguna.</p></div>
+<div class="card section"><h2>Cadangan data</h2><div class="actions"><button class="soft" onclick="backup()">Ekspor backup JSON</button><label class="soft">Impor backup<input type="file" accept="application/json" onchange="restore(event)" hidden></label><button class="danger" onclick="clearAll()">Hapus semua data</button></div></div></section>
+<footer>Keuangan Pribadi • Data lokal milik Anda</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const today=()=>new Date().toISOString().slice(0,10), monthNow=()=>today().slice(0,7);
+let db=JSON.parse(localStorage.getItem('kp_db')||'{"tx":[],"savings":[],"debts":[],"inst":[] }');
+let settings=JSON.parse(localStorage.getItem('kp_settings')||'{}');
+function save(){localStorage.setItem('kp_db',JSON.stringify(db));localStorage.setItem('kp_settings',JSON.stringify(settings));render()}
+function sum(a){return a.reduce((s,x)=>s+Number(x.amount||0),0)}
+function txTotals(list=db.tx){return {inc:sum(list.filter(x=>x.type==='masuk')),out:sum(list.filter(x=>x.type==='keluar'))}}
+function tab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='laporan')report()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function render(){
+ const t=txTotals(), savings=sum(db.savings.map(x=>({amount:x.current}))), debt=sum(db.debts.filter(x=>x.type==='utang').map(x=>({amount:Math.max(0,x.amount-x.paid)})));
+ $('balance').textContent=rupiah(t.inc-t.out);$('income').textContent=rupiah(t.inc);$('expense').textContent=rupiah(t.out);$('savingTotal').textContent=rupiah(savings);$('debtTotal').textContent=rupiah(debt);
+ const m=monthNow(), mt=db.tx.filter(x=>x.date?.startsWith(m)), q=txTotals(mt), net=q.inc-q.out;
+ $('monthLabel').textContent=m;$('netMonth').textContent=rupiah(net);$('netMonth').className=net>=0?'green':'red';$('monthDetail').textContent=`Masuk ${rupiah(q.inc)} • Keluar ${rupiah(q.out)}`;$('bar').style.width=(q.inc?Math.min(100,q.out/q.inc*100):0)+'%';
+ $('recent').innerHTML=db.tx.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(txHtml).join('')||'<p class="muted">Belum ada transaksi.</p>';
+ $('txList').innerHTML=db.tx.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>txHtml(x,true)).join('')||'<p class="muted">Belum ada transaksi.</p>';
+ $('saveList').innerHTML=db.savings.map((x,i)=>`<div class="item"><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="del('savings',${i})">Hapus</button></div><p>${rupiah(x.current)} / ${rupiah(x.target)}</p><div style="height:8px;background:#edf2f7;border-radius:9px"><div style="height:8px;background:#16845b;border-radius:9px;width:${Math.min(100,x.current/x.target*100)}%"></div></div></div>`).join('')||'<p class="muted">Belum ada target.</p>';
+ $('debtList').innerHTML=db.debts.map((x,i)=>`<div class="item"><div class="row"><b>${esc(x.name)} <span class="pill">${x.type}</span></b><button class="danger" onclick="del('debts',${i})">Hapus</button></div><p>${rupiah(x.paid)} / ${rupiah(x.amount)} • Sisa ${rupiah(Math.max(0,x.amount-x.paid))}</p><small class="muted">Jatuh tempo: ${x.due||'-'}</small></div>`).join('')||'<p class="muted">Belum ada catatan.</p>';
+ $('instList').innerHTML=db.inst.map((x,i)=>`<div class="item"><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="del('inst',${i})">Hapus</button></div><p>Terbayar ${rupiah(x.paid)} / ${rupiah(x.total)} • Sisa ${rupiah(Math.max(0,x.total-x.paid))}</p><small class="muted">Angsuran ${rupiah(x.monthly)}/bulan • Berikutnya ${x.due||'-'}</small></div>`).join('')||'<p class="muted">Belum ada cicilan.</p>';
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function txHtml(x,edit=false){let i=db.tx.indexOf(x);return `<div class="item"><div class="row"><b>${esc(x.category)} ${x.note?'• '+esc(x.note):''}</b><b class="${x.type==='masuk'?'green':'red'}">${x.type==='masuk'?'+':'−'}${rupiah(x.amount)}</b></div><div class="row"><small class="muted">${x.date}</small>${edit?`<span><button class="soft" onclick="editTx(${i})">Edit</button> <button class="danger" onclick="del('tx',${i})">Hapus</button></span>`:''}</div></div>`}
+function resetTx(){$('txForm').reset();$('txId').value='';$('txDate').value=today()}
+$('txDate').value=today();
+$('txForm').onsubmit=e=>{e.preventDefault();let x={id:$('txId').value||String(Date.now()),type:$('txType').value,amount:+$('txAmount').value,category:$('txCategory').value,note:$('txNote').value,date:$('txDate').value};let i=db.tx.findIndex(a=>a.id===x.id);if(i>=0)db.tx[i]=x;else db.tx.push(x);resetTx();save()};
+function editTx(i){let x=db.tx[i];$('txId').value=x.id;$('txType').value=x.type;$('txAmount').value=x.amount;$('txCategory').value=x.category;$('txNote').value=x.note;$('txDate').value=x.date;window.scrollTo({top:0,behavior:'smooth'})}
+function del(k,i){if(confirm('Hapus catatan ini?')){db[k].splice(i,1);save()}}
+$('saveForm').onsubmit=e=>{e.preventDefault();db.savings.push({name:$('saveName').value,target:+$('saveTarget').value,current:+$('saveCurrent').value});e.target.reset();save()};
+$('debtForm').onsubmit=e=>{e.preventDefault();db.debts.push({type:$('debtType').value,name:$('debtName').value,amount:+$('debtAmount').value,paid:+$('debtPaid').value,due:$('debtDue').value});e.target.reset();save()};
+$('instForm').onsubmit=e=>{e.preventDefault();db.inst.push({name:$('instName').value,total:+$('instTotal').value,monthly:+$('instMonthly').value,paid:+$('instPaid').value,due:$('instDue').value});e.target.reset();save()};
+function report(){let m=$('reportMonth').value||monthNow(),list=db.tx.filter(x=>x.date.startsWith(m)),t=txTotals(list);$('rIn').textContent=rupiah(t.inc);$('rOut').textContent=rupiah(t.out);$('rNet').textContent=rupiah(t.inc-t.out);let cats={};list.filter(x=>x.type==='keluar').forEach(x=>cats[x.category]=(cats[x.category]||0)+x.amount);$('categoryReport').innerHTML='<h3>Pengeluaran per kategori</h3>'+Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row item"><span>${esc(k)}</span><b>${rupiah(v)}</b></div>`).join('')}
+$('reportMonth').value=monthNow();$('reportMonth').onchange=report;
+function wa(text){let n=$('waNumber').value.replace(/\D/g,'');let url='https://wa.me/'+(n||'')+'?text='+encodeURIComponent(text);window.open(url,'_blank')}
+function shareSummary(){let t=txTotals(),m=monthNow(),q=txTotals(db.tx.filter(x=>x.date.startsWith(m)));wa(`RINGKASAN KEUANGAN PRIBADI\nSaldo: ${rupiah(t.inc-t.out)}\nTotal pemasukan: ${rupiah(t.inc)}\nTotal pengeluaran: ${rupiah(t.out)}\nTabungan: ${rupiah(sum(db.savings.map(x=>({amount:x.current}))))}\nUtang tersisa: ${$('debtTotal').textContent}\n\nBulan ${m}\nPemasukan: ${rupiah(q.inc)}\nPengeluaran: ${rupiah(q.out)}`)}
+function shareLast(){let x=db.tx.slice(-1)[0];if(!x)return alert('Belum ada transaksi');wa(`CATATAN TRANSAKSI\n${x.type==='masuk'?'Pemasukan':'Pengeluaran'}: ${rupiah(x.amount)}\nKategori: ${x.category}\nKeterangan: ${x.note}\nTanggal: ${x.date}`)}
+function exportCSV(){let rows=[['Tanggal','Jenis','Kategori','Keterangan','Nominal'],...db.tx.map(x=>[x.date,x.type,x.category,x.note,x.amount])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');download('transaksi.csv',csv,'text/csv')}
+function backup(){download('backup-keuangan.json',JSON.stringify({db,settings},null,2),'application/json')}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);db=x.db||x;settings=x.settings||{};save();alert('Backup berhasil diimpor')}catch(_){alert('File backup tidak valid')}};r.readAsText(f)}
+function clearAll(){if(confirm('Yakin hapus seluruh data di perangkat ini?')){db={tx:[],savings:[],debts:[],inst:[]};save()}}
+function cfg(){ $('sheetUrl').value=settings.url||'';$('sheetToken').value=settings.token||'';$('waNumber').value=settings.wa||''}
+async function syncSheets(){settings.url=$('sheetUrl').value.trim();settings.token=$('sheetToken').value.trim();settings.wa=$('waNumber').value.trim();localStorage.setItem('kp_settings',JSON.stringify(settings));if(!settings.url)return alert('Masukkan URL Apps Script');$('syncStatus').textContent='Mengirim data...';try{let r=await fetch(settings.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:settings.token,db})});let j=await r.json();$('syncStatus').textContent=j.ok?'Sinkronisasi berhasil.':'Gagal: '+(j.error||'periksa konfigurasi')}catch(e){$('syncStatus').textContent='Tidak dapat menghubungi Apps Script. Periksa URL, deployment, dan izin.'}}
+async function loadSheets(){settings.url=$('sheetUrl').value.trim();settings.token=$('sheetToken').value.trim();settings.wa=$('waNumber').value.trim();localStorage.setItem('kp_settings',JSON.stringify(settings));try{let r=await fetch(settings.url+'?token='+encodeURIComponent(settings.token));let j=await r.json();if(j.ok&&j.db&&confirm('Ganti data perangkat ini dengan data dari Sheets?')){db=j.db;save();$('syncStatus').textContent='Data berhasil dimuat.'}else $('syncStatus').textContent=j.error||'Tidak ada data'}catch(e){$('syncStatus').textContent='Gagal mengambil data. Periksa URL dan akses Apps Script.'}}
+cfg();render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
